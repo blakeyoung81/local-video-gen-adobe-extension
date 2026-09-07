@@ -1,0 +1,310 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Local Video Gen</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script>
+    window.__lvgErrors = [];
+    window.onerror = function (message, source, line, column) {
+      window.__lvgErrors.push([message, source, line, column].join(" @ "));
+    };
+  </script>
+  <script src="./lib/CSInterface.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="brand-lockup">
+        <div class="brand-mark">◉</div>
+        <div>
+          <strong>AUTOCUT</strong>
+          <span>v0.5.3 premiere-native+p-260.1124</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="viewBtn" class="pill-btn" type="button">View</button>
+        <div id="hostStatus" class="host-chip">Host loading</div>
+      </div>
+    </header>
+
+    <section id="homeView" class="home-view">
+      <div class="home-title">
+        <span class="home-icon">⌂</span>
+        <h1>Homepage</h1>
+        <p id="sequenceStatus">Choose a workflow, select the timeline range, then run Premiere-native tools or upgrade with your local model runner.</p>
+      </div>
+
+      <div class="feature-grid">
+        <button class="feature-card" data-feature="silences">
+          <span class="feature-shot waveform-shot"></span>
+          <strong>AutoCut Silences</strong>
+          <em>Remove silences from the timeline</em>
+        </button>
+        <button class="feature-card" data-feature="podcast">
+          <span class="feature-shot podcast-shot"></span>
+          <strong>AutoCut Podcast</strong>
+          <em>Instantly edit podcasts</em>
+        </button>
+        <button class="feature-card" data-feature="captions">
+          <span class="feature-shot caption-shot"></span>
+          <strong>Auto Captions</strong>
+          <em>Add animated captions using AI</em>
+        </button>
+        <button class="feature-card" data-feature="autozoom">
+          <span class="feature-shot zoom-shot"></span>
+          <strong>AutoZoom</strong>
+          <em>Automatically add zoom effects</em>
+        </button>
+        <button class="feature-card" data-feature="repeat">
+          <span class="badge">UPDATED</span>
+          <span class="feature-shot repeat-shot"></span>
+          <strong>AutoCut Repeat</strong>
+          <em>Remove repetitive takes with AI</em>
+        </button>
+        <button class="feature-card" data-feature="profanity">
+          <span class="feature-shot profanity-shot"></span>
+          <strong>AutoProfanity Filter</strong>
+          <em>Censor unwanted language automatically</em>
+        </button>
+        <button class="feature-card" data-feature="resize">
+          <span class="feature-shot resize-shot"></span>
+          <strong>AutoResize</strong>
+          <em>Resize sequences for different platforms</em>
+        </button>
+        <button class="feature-card" data-feature="brolls">
+          <span class="badge">BETA</span>
+          <span class="feature-shot broll-shot"></span>
+          <strong>Auto B-Rolls</strong>
+          <em>Automatically adds B-Roll with AI</em>
+        </button>
+        <button class="feature-card" data-feature="chapter">
+          <span class="badge">BETA</span>
+          <span class="feature-shot chapter-shot"></span>
+          <strong>Auto Chapter</strong>
+          <em>Detect and add chapter markers automatically</em>
+        </button>
+        <button class="feature-card" data-feature="viral">
+          <span class="feature-shot viral-shot"></span>
+          <strong>AutoViral</strong>
+          <em>Identify viral potential clips in long videos</em>
+        </button>
+        <button class="feature-card featured" data-feature="localgen">
+          <span class="feature-shot gen-shot"></span>
+          <strong>Local Video Gen</strong>
+          <em>Prompt local models with source clips</em>
+        </button>
+      </div>
+    </section>
+
+    <section id="workflowView" class="workflow-view hidden">
+      <div class="workflow-head">
+        <button id="workflowBackBtn" class="round-btn" aria-label="Back">‹</button>
+        <div>
+          <h1 id="workflowTitle">Workflow</h1>
+          <p id="workflowDescription">Configure and run this feature.</p>
+        </div>
+      </div>
+
+      <div class="workflow-steps">
+        <span class="active">Define sections</span>
+        <span>Parameters</span>
+        <span>Review</span>
+      </div>
+
+      <div class="section-card">
+        <h2>Define sections</h2>
+        <p id="workflowRangeCopy">Update the timeline sections to be processed.</p>
+        <div class="range-toggle">
+          <button id="entireTimelineBtn" class="active">Entire timeline</button>
+          <button id="inOutBtn">In/Out points</button>
+        </div>
+        <div class="timeline-strip">
+          <div class="time-labels"><span>00:00:00</span><span id="workflowDurationLabel">00:00:35</span></div>
+          <div class="waveform-bar"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="track-list">
+          <label><input type="checkbox" checked /> A1</label>
+          <label><input type="checkbox" checked /> A2</label>
+          <label><input type="checkbox" checked /> A3</label>
+        </div>
+        <div id="workflowOptions" class="workflow-options"></div>
+        <button id="workflowRunBtn" class="workflow-run">Validate sections</button>
+        <div id="workflowInlineStatus" class="workflow-inline-status" role="status" aria-live="polite">Ready.</div>
+      </div>
+
+      <div id="workflowProgress" class="process-overlay hidden">
+        <div class="process-card">
+          <div id="processIcon" class="process-icon">◉</div>
+          <h2 id="processTitle">Processing</h2>
+          <strong id="processCount">1/4</strong>
+          <p id="processCopy">Processing clips...</p>
+          <button id="processCancelBtn">Cancel process</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="dropStage" class="stage hidden" aria-label="Generation canvas">
+      <div id="emptyState" class="empty-state">No generations found.</div>
+      <div id="sourcePreview" class="source-preview hidden">
+        <div class="source-thumb-wrap">
+          <img id="sourceThumb" class="source-thumb hidden" alt="" />
+          <div id="sourceIcon" class="source-icon">▣</div>
+          <button id="removeSourceBtn" class="mini-float" title="Remove source" aria-label="Remove source">×</button>
+        </div>
+        <div class="source-caption">
+          <strong id="sourceTitle">No source selected</strong>
+          <span id="sourceMeta">Drop a clip here or grab one from the timeline.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="bottom-stack hidden">
+      <section class="action-dock" aria-label="Timeline and backend actions">
+        <button id="pickSourceBtn" class="source-add" title="Choose source clip" aria-label="Choose source clip">+</button>
+        <button id="timelineSourceBtn" class="source-action">Use timeline clip</button>
+        <button id="autoZoomBtn" class="source-action accent-action">Auto zoom</button>
+        <button id="healthBtn" class="source-action">Check backend</button>
+        <span id="backendStatus" class="inline-status">Not checked</span>
+      </section>
+
+      <section class="composer" aria-label="Prompt composer">
+        <textarea id="prompt" rows="3" placeholder="Enter your idea"></textarea>
+
+        <div class="composer-controls">
+          <button id="modelBtn" class="control-pill">▣ <span id="modelLabel">Wan 2.1</span>⌄</button>
+          <select id="model" class="hidden-select" aria-label="Model">
+            <option value="wan2.1">Wan 2.1</option>
+            <option value="cinema-studio-video">Cinema Studio Video</option>
+            <option value="ltx-video">LTX Video</option>
+            <option value="svd">Stable Video Diffusion</option>
+            <option value="kling-2.6">Kling 2.6</option>
+            <option value="nano-banana-pro">Nano Banana Pro</option>
+            <option value="custom">Custom backend default</option>
+          </select>
+
+          <select id="aspectRatio" class="control-select" aria-label="Aspect">
+            <option value="16:9">16:9</option>
+            <option value="9:16">9:16</option>
+            <option value="1:1">1:1</option>
+            <option value="4:5">4:5</option>
+            <option value="21:9">21:9</option>
+          </select>
+
+          <select id="duration" class="control-select" aria-label="Duration">
+            <option value="5">5s</option>
+            <option value="10">10s</option>
+            <option value="15">15s</option>
+            <option value="30">30s</option>
+          </select>
+
+          <select id="quality" class="control-select" aria-label="Quality">
+            <option value="720p">720p</option>
+            <option value="1080p">1080p</option>
+            <option value="2k">2k</option>
+            <option value="4k">4k</option>
+          </select>
+
+          <button id="generateBtn" class="send-btn" title="Generate" aria-label="Generate">↑</button>
+        </div>
+
+        <details id="advancedSettings" class="advanced">
+          <summary>Local runner settings</summary>
+          <div class="advanced-grid">
+            <label class="wide-field">
+              Negative prompt
+              <textarea id="negativePrompt" rows="2" placeholder="watermark, text, flicker"></textarea>
+            </label>
+            <label>
+              Endpoint
+              <input id="endpoint" value="http://127.0.0.1:8787/generate" placeholder="http://100.x.y.z:8787/generate" />
+            </label>
+            <label>
+              FPS
+              <input id="fps" type="number" min="8" max="60" step="1" value="24" />
+            </label>
+            <label>
+              Seed
+              <input id="seed" placeholder="random" />
+            </label>
+            <label>
+              Steps
+              <input id="steps" type="number" min="1" max="80" step="1" value="28" />
+            </label>
+            <label>
+              Premiere action
+              <select id="destination">
+                <option value="insert">Insert at playhead</option>
+                <option value="overwrite">Overwrite at playhead</option>
+                <option value="projectBin">Import to bin only</option>
+              </select>
+            </label>
+            <label>
+              Video track
+              <input id="videoTrack" type="number" min="1" max="99" step="1" value="1" />
+            </label>
+            <label>
+              Zoom scale
+              <input id="zoomScale" type="number" min="100" max="300" step="1" value="130" />
+            </label>
+            <label>
+              Output name
+              <input id="outputName" placeholder="auto from prompt" />
+            </label>
+            <label class="check-row">
+              <input id="uploadSource" type="checkbox" />
+              Upload source to model runner
+            </label>
+          </div>
+          <div class="advanced-actions">
+            <button id="outputFolderBtn" class="secondary-btn">Output folder</button>
+            <button id="resetBtn" class="secondary-btn">Reset</button>
+            <button id="cancelBtn" class="secondary-btn" disabled>Cancel</button>
+          </div>
+        </details>
+
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-meta">
+            <span id="jobState">Idle</span>
+            <span id="jobPercent">0%</span>
+          </div>
+          <div class="progress-bar"><div id="progressFill"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <section id="historyPanel" class="history-panel hidden">
+      <div class="panel-head">
+        <strong>Generations</strong>
+        <button id="clearHistoryBtn" class="secondary-btn">Clear</button>
+      </div>
+      <div id="historyList" class="history-list empty">No generated media yet.</div>
+    </section>
+
+    <section class="log-panel hidden">
+      <div class="panel-head">
+        <strong>Log</strong>
+        <button id="clearLogBtn" class="secondary-btn">Clear</button>
+      </div>
+      <pre id="log"></pre>
+    </section>
+
+    <input id="sourceFileInput" type="file" accept="video/*,image/*,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg" hidden />
+    <input id="mediaInput" hidden />
+  </main>
+
+  <div id="modelModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Select model">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Select model</strong>
+        <button id="closeModelBtn" class="round-btn" aria-label="Close">×</button>
+      </div>
+      <div id="modelList" class="model-list"></div>
+    </div>
+  </div>
+
+  <script src="./js/main.js?v=0.5.3"></script>
+</body>
+</html>

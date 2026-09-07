@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Local Video Gen</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./index.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="brand-lockup">
+        <span class="brand-mark">◉</span>
+        <div><strong>AUTOCUT</strong><small>UXP local-ai+p-260.1124</small></div>
+      </div>
+      <span id="hostChip" class="host-chip">Premiere UXP</span>
+    </header>
+
+    <section id="homeView" class="home-view">
+      <div class="home-title">
+        <span>⌂</span>
+        <div>
+          <h1>Homepage</h1>
+          <p id="status">Choose a workflow. AutoZoom writes directly to Premiere; the other modes use your local/Tailscale runner and add timeline markers.</p>
+        </div>
+      </div>
+      <div id="featureGrid" class="feature-grid"></div>
+    </section>
+
+    <section id="workflowView" class="workflow-view hidden">
+      <div class="workflow-head">
+        <button id="backBtn" class="round" aria-label="Back">‹</button>
+        <div>
+          <h1 id="workflowTitle">Workflow</h1>
+          <p id="workflowDescription">Configure and run this feature.</p>
+        </div>
+      </div>
+      <div id="workflowSteps" class="workflow-steps"></div>
+      <section class="section-card">
+        <div class="range-toggle">
+          <button id="entireBtn" class="active">Entire timeline</button>
+          <button id="inOutBtn">In/Out points</button>
+        </div>
+        <div class="timeline-strip">
+          <span>00:00:00</span>
+          <b></b>
+          <span>00:00:35</span>
+        </div>
+        <div id="workflowOptions" class="workflow-options"></div>
+        <button id="runBtn" class="workflow-run">Run</button>
+      </section>
+    </section>
+
+    <section class="composer">
+      <textarea id="prompt" placeholder="Enter your idea"></textarea>
+      <div class="controls">
+        <input id="endpoint" value="http://localhost:8787/generate" aria-label="Endpoint" />
+        <input id="zoomScale" type="number" value="130" min="100" max="300" aria-label="Zoom scale" />
+      </div>
+    </section>
+  </main>
+</body>
+</html>
